@@ -249,11 +249,8 @@ function loadPositionsFromStorage(): Position[] {
 
 // 保存所有持仓（内部函数）
 function saveAllPositions(positions: Position[]): void {
-  if (positions.length > 0) {
-    localStorage.setItem('stock-positions', JSON.stringify(positions))
-  } else {
-    localStorage.removeItem('stock-positions')
-  }
+  // 始终写入备份，避免空数组或初始化竞态把已有数据删掉
+  localStorage.setItem('stock-positions', JSON.stringify(positions))
 }
 
 // 获取指定账户的持仓

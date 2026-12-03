@@ -24,11 +24,13 @@ import {
   getAccountStats,
 } from './services/accountService'
 import { isWelcomeCompleted } from './services/welcomeService'
+import { bootstrapLedger, syncPositionsToLedger, mergePositions } from './services/ledger'
 
 function App() {
   // 用于记录上一次的持仓数据，避免重复保存
   // 初始值为 null 表示还未初始化
   const prevPositionsRef = useRef<string | null>(null)
+  const ledgerReadyRef = useRef(false)
 
   // 欢迎页状态
   const [showWelcome, setShowWelcome] = useState(!isWelcomeCompleted())
@@ -54,27 +56,41 @@ function App() {
   })
   const [activeTab, setActiveTab] = useState<'overview' | 'positions' | 'news' | 'data' | 'review' | 'calendar' | 'accounts'>('overview')
 
-  // 初始化账户系统和数据迁移
+  // 初始化账户系统，并将旧持仓迁移到流水账本
   useEffect(() => {
+    let cancelled = false
+
     const { migrated } = initializeAccountSystem()
     if (migrated) {
       console.log('Data migrated to multi-account structure')
     }
 
-    // 加载账户
     const loadedAccounts = getAccounts()
     setAccounts(loadedAccounts)
 
-    // 获取最后活跃账户
     const lastActive = getLastActiveAccount()
     setCurrentAccountId(lastActive.id)
 
-    // 加载持仓
-    const loadedPositions = getPositions()
-    setAllPositions(loadedPositions)
+    ;(async () => {
+      try {
+        const loadedPositions = await bootstrapLedger()
+        if (cancelled) return
+        setAllPositions(loadedPositions)
+        prevPositionsRef.current = JSON.stringify(loadedPositions)
+        ledgerReadyRef.current = true
+      } catch (error) {
+        console.error('Failed to bootstrap ledger, falling back to localStorage:', error)
+        if (cancelled) return
+        const loadedPositions = getPositions()
+        setAllPositions(loadedPositions)
+        prevPositionsRef.current = JSON.stringify(loadedPositions)
+        ledgerReadyRef.current = true
+      }
+    })()
 
-    // 注意：不在这里设置 prevPositionsRef
-    // 让保存 useEffect 在首次有效数据时自动初始化
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // 根据当前账户筛选持仓
@@ -153,45 +169,44 @@ function App() {
     }
   }, [currentAccountId, allPositions, accounts])
 
-  // 保存到 localStorage（当 allPositions 变化时）
+  // 同步到流水账本，并保留 localStorage 备份（不再在空数据时删除）
   useEffect(() => {
+    if (!ledgerReadyRef.current) return
+
     const currentData = JSON.stringify(allPositions)
-
-    // 场景1：还未初始化（prevPositionsRef 为 null）
-    if (prevPositionsRef.current === null) {
-      // 如果当前数据不为空，说明是初始化后的首次有效数据
-      if (allPositions.length > 0) {
-        prevPositionsRef.current = currentData
-        localStorage.setItem('stock-positions', currentData)
-      }
-      // 如果数据为空，跳过（初始化时状态可能还是空的）
-      return
-    }
-
-    // 场景2：数据没有变化，跳过保存
-    if (currentData === prevPositionsRef.current) {
-      return
-    }
-
-    // 场景3：执行保存
+    if (prevPositionsRef.current === currentData) return
     prevPositionsRef.current = currentData
 
-    if (allPositions.length > 0) {
-      localStorage.setItem('stock-positions', currentData)
-    } else {
-      localStorage.removeItem('stock-positions')
+    localStorage.setItem('stock-positions', currentData)
+
+    let cancelled = false
+    ;(async () => {
+      try {
+        const replayed = await syncPositionsToLedger(allPositions)
+        if (cancelled) return
+        const replayedData = JSON.stringify(replayed)
+        if (replayedData !== currentData) {
+          prevPositionsRef.current = replayedData
+          setAllPositions(replayed)
+        }
+      } catch (error) {
+        console.error('Failed to sync ledger:', error)
+      }
+    })()
+
+    return () => {
+      cancelled = true
     }
   }, [allPositions])
 
-  // 导入持仓处理
+  // 导入持仓：合并到现有账本，不再整表覆盖
   const handleImportPositions = (importedPositions: Position[]) => {
-    // 导入的持仓需要关联到当前账户
     const accountId = currentAccountId || accounts.find(a => a.isDefault)?.id
     const positionsWithAccount = importedPositions.map(p => ({
       ...p,
       accountId: accountId || p.accountId,
     }))
-    setAllPositions(positionsWithAccount)
+    setAllPositions(mergePositions(allPositions, positionsWithAccount))
   }
 
   // 获取当前显示的持仓市值

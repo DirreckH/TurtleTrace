@@ -27,6 +27,7 @@ import type {
   EmotionTag,
   ReasonTag,
 } from '../../types'
+import { getCostMethod, replayTrades } from '../../services/ledger'
 import { getStockQuote } from '../../services/stockService'
 import { searchStocks, getPopularStocks, type SearchResult } from '../../services/stockDatabase'
 import {
@@ -58,14 +59,22 @@ interface PositionManagerProps {
   currentAccountId?: string | null  // 当前账户ID，null 表示全部账户
 }
 
-// 计算最新成本价
-function calculateCostPrice(
-  totalBuyAmount: number,
-  totalSellAmount: number,
-  quantity: number
-): number {
-  if (quantity <= 0) return 0
-  return (totalBuyAmount - totalSellAmount) / quantity
+function applyCostFromTransactions(transactions: Transaction[]) {
+  const state = replayTrades(
+    (transactions ?? []).map((tx) => ({
+      type: tx.type,
+      price: tx.price,
+      quantity: tx.quantity,
+      amount: tx.amount,
+    })),
+    getCostMethod()
+  )
+  return {
+    costPrice: state.costPrice,
+    totalBuyAmount: state.totalBuyAmount,
+    totalSellAmount: state.totalSellAmount,
+    quantity: state.quantity,
+  }
 }
 
 export function PositionManager({
@@ -314,24 +323,15 @@ export function PositionManager({
       if (p.id !== position.id) return p
 
       const newTransactions = [...p.transactions, transaction]
-      const newTotalBuyAmount =
-        type === 'buy' ? p.totalBuyAmount + amount : p.totalBuyAmount
-      const newTotalSellAmount =
-        type === 'sell' ? p.totalSellAmount + amount : p.totalSellAmount
-      const newQuantity = type === 'buy' ? p.quantity + qty : p.quantity - qty
-      const newCostPrice = calculateCostPrice(
-        newTotalBuyAmount,
-        newTotalSellAmount,
-        newQuantity
-      )
+      const cost = applyCostFromTransactions(newTransactions)
 
       return {
         ...p,
         transactions: newTransactions,
-        totalBuyAmount: newTotalBuyAmount,
-        totalSellAmount: newTotalSellAmount,
-        quantity: newQuantity,
-        costPrice: newCostPrice,
+        totalBuyAmount: cost.totalBuyAmount,
+        totalSellAmount: cost.totalSellAmount,
+        quantity: cost.quantity,
+        costPrice: cost.costPrice,
       }
     })
 

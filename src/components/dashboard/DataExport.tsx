@@ -10,10 +10,20 @@ import {
   exportCompleteData,
   exportReviewsData,
   exportReviewsToMarkdown,
+  exportTransactionsToCSV,
   importFromJSON,
   importReviewsData,
   saveImportedReviews
 } from '../../services/exportService'
+import { TransactionLedger } from './TransactionLedger'
+import {
+  COST_METHOD_LABELS,
+  getCostMethod,
+  previewMergePositions,
+  setCostMethod,
+  type CostMethod,
+  type ImportMergePreview,
+} from '../../services/ledger'
 
 interface DataExportProps {
   positions: Position[]
@@ -26,6 +36,9 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
   const reviewsInputRef = useRef<HTMLInputElement>(null)
   const [importError, setImportError] = useState('')
   const [reviewsCount, setReviewsCount] = useState<number | null>(null)
+  const [importPreview, setImportPreview] = useState<(ImportMergePreview & { reviewsCount: number }) | null>(null)
+  const [costMethod, setCostMethodState] = useState<CostMethod>(getCostMethod())
+  const [ledgerRefreshKey, setLedgerRefreshKey] = useState(0)
 
   // AI智能体配置状态
   const [aiEndpoint, setAiEndpoint] = useState('')
@@ -56,6 +69,13 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
   }, [])
 
   // 保存AI配置
+  const handleCostMethodChange = async (method: CostMethod) => {
+    await setCostMethod(method)
+    setCostMethodState(method)
+    setLedgerRefreshKey((value) => value + 1)
+    window.location.reload()
+  }
+
   const handleSaveAiConfig = () => {
     localStorage.setItem('ai-endpoint', aiEndpoint)
     localStorage.setItem('ai-api-key', aiApiKey)
@@ -71,6 +91,11 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
   const handleExportJSON = () => {
     if (positions.length === 0) return
     exportToJSON(positions, summary)
+  }
+
+  const handleExportTransactions = () => {
+    if (positions.length === 0) return
+    exportTransactionsToCSV(positions)
   }
 
   const handleExportComplete = async () => {
@@ -104,6 +129,7 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImportError('')
+    setImportPreview(null)
     const file = e.target.files?.[0]
     if (!file) return
 
@@ -113,22 +139,11 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
       const result = importFromJSON(content)
 
       if (result) {
-        onImport(result.positions)
-
-        // 如果有复盘数据，也导入
-        if (result.reviews && result.reviews.length > 0) {
-          const reviews = result.reviews
-          saveImportedReviews(reviews).then(success => {
-            if (success) {
-              setReviewsCount(reviews.length)
-              alert(`成功导入 ${result.positions.length} 条持仓数据和 ${reviews.length} 条复盘记录`)
-            } else {
-              alert('持仓数据导入成功，但复盘数据导入失败')
-            }
-          })
-        } else {
-          alert(`成功导入 ${result.positions.length} 条持仓数据`)
-        }
+        const preview = previewMergePositions(positions, result.positions)
+        setImportPreview({
+          ...preview,
+          reviewsCount: result.reviews?.length ?? 0,
+        })
       } else {
         setImportError('导入失败：文件格式不正确或已损坏')
       }
@@ -137,6 +152,18 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
 
     // 重置文件输入
     e.target.value = ''
+  }
+
+  const handleConfirmMerge = () => {
+    if (!importPreview) return
+    const resultPositions = importPreview.positions as typeof positions
+    onImport(resultPositions)
+
+    const fileInput = fileInputRef.current
+    void fileInput
+    setImportPreview(null)
+    setLedgerRefreshKey((value) => value + 1)
+    alert(`已合并导入：新增持仓 ${importPreview.newPositions} 个，新增成交 ${importPreview.newTransactions} 条，跳过重复成交 ${importPreview.duplicateTransactions} 条`)
   }
 
   const handleReviewsFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -210,6 +237,15 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
                 >
                   <FileJson className="h-4 w-4 mr-2" />
                   JSON
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleExportTransactions}
+                  disabled={positions.length === 0}
+                  className="flex-1"
+                >
+                  <FileSpreadsheet className="h-4 w-4 mr-2" />
+                  成交流水
                 </Button>
               </div>
               {positions.length === 0 && (
@@ -311,8 +347,22 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                从之前导出的备份文件恢复数据
+                从之前导出的备份文件合并到当前账本，不会整表覆盖已有持仓。确认前会先预览新增和重复数量。
               </p>
+              {importPreview && (
+                <div className="rounded-xl border bg-background p-4 space-y-3">
+                  <p className="text-sm">
+                    待导入 {importPreview.incomingPositions} 个持仓、{importPreview.incomingTransactions} 条成交；
+                    其中新增持仓 {importPreview.newPositions} 个、新增成交 {importPreview.newTransactions} 条，
+                    重复成交 {importPreview.duplicateTransactions} 条将被跳过。
+                    {importPreview.reviewsCount > 0 ? `另包含 ${importPreview.reviewsCount} 条复盘，确认后不会自动写入复盘，请使用「仅导入复盘」。` : ''}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button onClick={handleConfirmMerge}>确认合并</Button>
+                    <Button variant="outline" onClick={() => setImportPreview(null)}>取消</Button>
+                  </div>
+                </div>
+              )}
               {importError && (
                 <p className="text-sm text-destructive">
                   {importError}
@@ -322,6 +372,41 @@ export function DataExport({ positions, summary, onImport }: DataExportProps) {
           </div>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Database className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle>成本口径</CardTitle>
+              <CardDescription>
+                切换后会按流水重新计算持仓成本。净额摊薄与改造前一致；移动加权更适合和交割单对账。
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {(['netDilution', 'movingAverage'] as CostMethod[]).map((method) => (
+              <Button
+                key={method}
+                type="button"
+                variant={costMethod === method ? 'default' : 'outline'}
+                onClick={() => handleCostMethodChange(method)}
+              >
+                {COST_METHOD_LABELS[method].name}
+              </Button>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {COST_METHOD_LABELS[costMethod].description}
+          </p>
+        </CardContent>
+      </Card>
+
+      <TransactionLedger refreshKey={ledgerRefreshKey} />
 
       {/* AI智能体配置卡片 */}
       <Card>

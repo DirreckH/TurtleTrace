@@ -297,3 +297,34 @@ function getDateString(): string {
   const day = String(now.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+// 导出成交流水 CSV（不是持仓快照）
+export function exportTransactionsToCSV(positions: Position[]): void {
+  const rows: string[] = []
+  rows.push('成交时间,股票代码,股票名称,方向,价格,数量,金额,账户ID,成交ID')
+
+  const transactions = positions.flatMap((pos) =>
+    (pos.transactions ?? []).map((tx) => ({ pos, tx }))
+  ).sort((a, b) => a.tx.timestamp - b.tx.timestamp)
+
+  for (const { pos, tx } of transactions) {
+    const time = tx.timestamp ? new Date(tx.timestamp).toLocaleString('zh-CN') : '期初'
+    const side = tx.type === 'buy' ? '买入' : '卖出'
+    rows.push(
+      [
+        time,
+        pos.symbol,
+        pos.name,
+        side,
+        tx.price.toFixed(4),
+        tx.quantity.toString(),
+        tx.amount.toFixed(2),
+        pos.accountId ?? '',
+        tx.id,
+      ].map((value) => `"${String(value).replaceAll('"', '""')}"`).join(',')
+    )
+  }
+
+  const csvContent = '\uFEFF' + rows.join('\n')
+  downloadFile(csvContent, `成交流水_${getDateString()}.csv`, 'text/csv;charset=utf-8')
+}

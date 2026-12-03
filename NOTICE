@@ -1,0 +1,12 @@
+TurtleTrace (龟迹复盘)
+https://github.com/TurtleTrace2026/TurtleTrace
+
+This repository is a modified fork of TurtleTrace.
+Original work is licensed under the Apache License, Version 2.0.
+
+Modifications by DirreckH include, among others:
+- a ledger-first transaction book with IndexedDB storage
+- net-dilution and moving-average cost methods
+- safer merge-on-import and a global transaction search
+
+See the Apache License 2.0 text in LICENSE.
