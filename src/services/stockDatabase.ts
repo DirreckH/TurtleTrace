@@ -1,20 +1,23 @@
-// 本地股票数据库服务
+// 本地股票 / ETF 数据库服务
 import stockDatabaseJson from '../data/stock-database.json'
+import etfDatabaseJson from '../data/etf-database.json'
 
 const stockData = stockDatabaseJson as unknown[]
+const etfData = etfDatabaseJson as unknown[]
 
 // 股票基本信息接口
 export interface StockBasicInfo {
-  ts_code: string      // 股票代码，如 "000001.SZ"
-  symbol: string       // 股票简称代码，如 "000001"
-  name: string         // 股票名称，如 "平安银行"
+  ts_code: string      // 代码，如 "000001.SZ" 或 "510300.SH"
+  symbol: string       // 六位代码，如 "000001"
+  name: string         // 名称，如 "平安银行" 或 "沪深300ETF华泰柏瑞"
   area: string         // 地区
-  industry: string     // 行业
+  industry: string     // 行业或基金类型
   cnspell: string      // 拼音缩写
-  market: string       // 市场（主板/创业板/科创板等）
+  market: string       // 市场（主板/创业板/科创板/ETF 等）
   list_date: string    // 上市日期
   exchange: string     // 交易所
   list_status: string  // 上市状态 (L=上市, D=退市, P=暂停上市)
+  security_type?: 'STOCK' | 'ETF'
 }
 
 // 搜索结果
@@ -22,16 +25,40 @@ export interface SearchResult extends StockBasicInfo {
   matchType: 'code' | 'name' | 'pinyin'  // 匹配类型
 }
 
-// 数据库中所有股票的缓存
+// 数据库中所有证券的缓存
 let allStocks: StockBasicInfo[] = []
+
+function withSecurityType(item: StockBasicInfo): StockBasicInfo {
+  if (item.security_type) return item
+  if (item.market === 'ETF') return { ...item, security_type: 'ETF' }
+  return { ...item, security_type: 'STOCK' }
+}
 
 // 初始化数据库
 function initDatabase() {
   if (allStocks.length === 0) {
-    allStocks = stockData as StockBasicInfo[]
-    // 只返回上市状态的股票
-    allStocks = allStocks.filter(s => s.list_status === 'L')
+    const merged = [...(stockData as StockBasicInfo[]), ...(etfData as StockBasicInfo[])]
+    const listed = merged.filter(s => s.list_status === 'L').map(withSecurityType)
+    const seen = new Set<string>()
+    allStocks = []
+    for (const item of listed) {
+      if (seen.has(item.ts_code)) continue
+      seen.add(item.ts_code)
+      allStocks.push(item)
+    }
   }
+}
+
+export function isEtf(codeOrInfo: string | Pick<StockBasicInfo, 'security_type' | 'market' | 'ts_code' | 'symbol'>): boolean {
+  if (typeof codeOrInfo !== 'string') {
+    if (codeOrInfo.security_type === 'ETF' || codeOrInfo.market === 'ETF') return true
+    return isEtf(codeOrInfo.ts_code || codeOrInfo.symbol)
+  }
+  initDatabase()
+  const info = getStockInfo(codeOrInfo)
+  if (info) return info.security_type === 'ETF' || info.market === 'ETF'
+  const code = codeOrInfo.split('.')[0]
+  return /^(15[89]|51[0-8]|52[0-9]|53[0-9]|56[0-3]|58[0-9]|551)\d{3}$/.test(code)
 }
 
 // 搜索股票（支持代码、名称、拼音搜索）
@@ -127,17 +154,21 @@ export function getStockName(tsCode: string): string | null {
 // 获取支持的股票列表（用于建议）
 export function getPopularStocks(limit: number = 10): SearchResult[] {
   initDatabase()
-  // 返回一些热门股票（这里简单按代码排序返回前几个）
-  // 实际应用中可以根据市值、成交量等排序
   const popularCodes = [
     '600519.SH', // 贵州茅台
     '000858.SZ', // 五粮液
+    '510300.SH', // 沪深300ETF华泰柏瑞
+    '159915.SZ', // 创业板ETF易方达
     '600036.SH', // 招商银行
     '000001.SZ', // 平安银行
+    '510050.SH', // 上证50ETF华夏
+    '588000.SH', // 科创50ETF华夏
     '601318.SH', // 中国平安
     '000333.SZ', // 美的集团
     '600276.SH', // 恒瑞医药
     '300059.SZ', // 东方财富
+    '159919.SZ', // 沪深300ETF易方达
+    '513100.SH', // 纳指ETF国泰
     '600900.SH', // 长江电力
     '002594.SZ', // 比亚迪
   ]
@@ -173,9 +204,11 @@ export function getDatabaseStats() {
   initDatabase()
   const industries = getIndustries()
   const exchanges = new Set(allStocks.map(s => s.exchange))
+  const totalEtfs = allStocks.filter(s => s.security_type === 'ETF' || s.market === 'ETF').length
 
   return {
     totalStocks: allStocks.length,
+    totalEtfs,
     industries: industries.length,
     exchanges: exchanges.size,
     exchangeList: Array.from(exchanges),

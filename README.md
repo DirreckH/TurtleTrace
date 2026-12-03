@@ -22,7 +22,7 @@ TurtleTrace（龟迹复盘）是一款面向个人投资者的股票组合管理
 ## 功能亮点
 
 ### 📊 智能持仓管理
-- 支持通过代码/名称/拼音快速搜索添加股票
+- 支持通过代码/名称/拼音快速搜索添加股票和沪深场内 ETF
 - 自动计算动态成本价（默认为净额摊薄，可切换为移动加权平均）
 - 交易情绪与原因标签，帮助复盘决策逻辑
 - 完整的交易历史记录
@@ -256,6 +256,7 @@ A: 适用于股权激励分批解禁、定投分批建仓等需要按批次追�
 
 - 股票行情数据来自 [东方财富网](https://www.eastmoney.com/)
 - 股票基础数据来自 [TuShare](https://tushare.pro/)
+- 沪深场内 ETF 名单来自新浪财经与东方财富基金简称，可用 `python scripts/build-etf-database.py` 重建
 - UI 组件基于 [shadcn/ui](https://ui.shadcn.com/)
 - 图标来自 [Lucide](https://lucide.dev/)
 

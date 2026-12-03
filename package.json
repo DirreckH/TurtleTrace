@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "build:stock-db": "node scripts/build-stock-db.js"
+    "build:stock-db": "node scripts/build-stock-db.js",
+    "build:etf-db": "python scripts/build-etf-database.py"
   },
   "dependencies": {
     "@types/html2canvas": "^0.5.35",
