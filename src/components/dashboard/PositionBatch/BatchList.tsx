@@ -69,7 +69,7 @@ export function BatchList({
             <div className="flex-shrink-0 font-mono">
               <span className="text-foreground">{batch.quantity}股</span>
               <span className="text-muted-foreground mx-2">成本:</span>
-              <span className="text-foreground">{batch.costPrice.toFixed(2)}</span>
+              <span className="text-foreground">{batch.costPrice.toFixed(3)}</span>
             </div>
 
             {/* 解禁日期 - 根据当前日期自动判断状态 */}

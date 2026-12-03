@@ -43,9 +43,9 @@ export function InputPanel({
             value={input.buyPrice || ''}
             onChange={(e) => handleFieldChange('buyPrice', e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="0.00"
+            placeholder="0.000"
             className="font-mono"
-            step="0.01"
+            step="0.001"
           />
         </div>
 
@@ -58,9 +58,9 @@ export function InputPanel({
             value={input.sellPrice || ''}
             onChange={(e) => handleFieldChange('sellPrice', e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="0.00"
+            placeholder="0.000"
             className="font-mono"
-            step="0.01"
+            step="0.001"
           />
         </div>
 

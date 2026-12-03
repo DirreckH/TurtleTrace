@@ -322,8 +322,8 @@ export function PositionSection({ data, onChange, date }: PositionSectionProps) 
                     setPopupState(prev => prev.symbol === pos.symbol ? { ...prev, visible: false } : prev)
                   }}
                 >
-                  <div className="font-mono tabular-nums">¥{pos.currentPrice.toFixed(2)}</div>
-                  <div className="text-xs text-muted-foreground font-mono tabular-nums">¥{pos.costPrice.toFixed(2)}</div>
+                  <div className="font-mono tabular-nums">¥{pos.currentPrice.toFixed(3)}</div>
+                  <div className="text-xs text-muted-foreground font-mono tabular-nums">¥{pos.costPrice.toFixed(3)}</div>
                 </div>
 
                 <div className="col-span-2">
@@ -368,25 +368,25 @@ export function PositionSection({ data, onChange, date }: PositionSectionProps) 
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">最高</span>
                     <span className={cn("font-mono font-medium", nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(pos.nextHigh || 0).toFixed(2)}
+                      ¥{(pos.nextHigh || 0).toFixed(3)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">最低</span>
                     <span className={cn("font-mono font-medium", !nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(pos.nextLow || 0).toFixed(2)}
+                      ¥{(pos.nextLow || 0).toFixed(3)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">次高</span>
                     <span className={cn("font-mono font-medium", nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(pos.nextSecondaryHigh || 0).toFixed(2)}
+                      ¥{(pos.nextSecondaryHigh || 0).toFixed(3)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">次低</span>
                     <span className={cn("font-mono font-medium", !nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(pos.nextSecondaryLow || 0).toFixed(2)}
+                      ¥{(pos.nextSecondaryLow || 0).toFixed(3)}
                     </span>
                   </div>
                 </div>

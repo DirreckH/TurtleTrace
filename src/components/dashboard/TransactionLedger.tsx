@@ -5,7 +5,7 @@ import { Button } from '../ui/button'
 import { Search, ListFilter } from 'lucide-react'
 import type { LedgerEntry } from '../../types/ledger'
 import { listEntries } from '../../services/ledger'
-import { formatCurrency } from '../../lib/utils'
+import { formatCurrency, formatPrice } from '../../lib/utils'
 
 interface TransactionLedgerProps {
   refreshKey?: number
@@ -142,7 +142,7 @@ export function TransactionLedger({ refreshKey = 0 }: TransactionLedgerProps) {
                     <td className={`px-3 py-2 ${entry.businessType === 'buy' ? 'text-up' : entry.businessType === 'sell' ? 'text-down' : ''}`}>
                       {TYPE_LABEL[entry.businessType] ?? entry.businessType}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono tabular-nums">{formatCurrency(entry.price)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{formatPrice(entry.price)}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{entry.quantity}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">{formatCurrency(entry.amount)}</td>
                   </tr>

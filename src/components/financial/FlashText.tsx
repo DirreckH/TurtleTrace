@@ -16,7 +16,7 @@ interface FlashTextProps {
 export function FlashText({
   value,
   prevValue: externalPrevValue,
-  formatFn = (v) => v.toFixed(2),
+  formatFn = (v) => v.toFixed(3),
   className,
   duration = 500,
 }: FlashTextProps) {

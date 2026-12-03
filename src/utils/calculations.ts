@@ -17,10 +17,10 @@ export function calculatePositionProfit(position: Position): PositionProfit {
     const avgPrice = (position.high + position.low + position.currentPrice) / 3
     const range = position.high - position.low
 
-    nextHigh = Number((avgPrice + range).toFixed(2))
-    nextLow = Number((avgPrice - range).toFixed(2))
-    nextSecondaryHigh = Number((avgPrice + range * 0.5).toFixed(2))
-    nextSecondaryLow = Number((avgPrice - range * 0.5).toFixed(2))
+    nextHigh = Number((avgPrice + range).toFixed(3))
+    nextLow = Number((avgPrice - range).toFixed(3))
+    nextSecondaryHigh = Number((avgPrice + range * 0.5).toFixed(3))
+    nextSecondaryLow = Number((avgPrice - range * 0.5).toFixed(3))
   }
 
   return {

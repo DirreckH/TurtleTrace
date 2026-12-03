@@ -266,12 +266,12 @@ export function StockShareDialog({ position, isOpen, onClose }: StockShareDialog
                 <div className="flex justify-between items-center mb-4 pb-4 border-b">
                   <div className="text-center">
                     <div className="text-xs text-muted-foreground mb-1">成本价</div>
-                    <div className="text-lg font-semibold font-mono tabular-nums">¥{costPrice.toFixed(2)}</div>
+                    <div className="text-lg font-semibold font-mono tabular-nums">¥{costPrice.toFixed(3)}</div>
                   </div>
                   <div className="text-center">
                     <div className="text-xs text-muted-foreground mb-1">最新价</div>
                     <div className={cn("text-lg font-semibold font-mono tabular-nums", isPositive ? 'text-up' : 'text-down')}>
-                      ¥{currentPrice.toFixed(2)}
+                      ¥{currentPrice.toFixed(3)}
                     </div>
                   </div>
                 </div>

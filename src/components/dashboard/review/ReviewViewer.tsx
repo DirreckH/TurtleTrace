@@ -396,33 +396,33 @@ export function ReviewViewer({ onEditDate, positions = [], profitSummary }: Revi
                                   {pos.quantity}
                                 </div>
                                 <div className="col-span-1 text-right text-sm font-mono">
-                                  <div>¥{pos.currentPrice.toFixed(2)}</div>
-                                  <div className="text-xs text-muted-foreground">¥{pos.costPrice.toFixed(2)}</div>
+                                  <div>¥{pos.currentPrice.toFixed(3)}</div>
+                                  <div className="text-xs text-muted-foreground">¥{pos.costPrice.toFixed(3)}</div>
                                 </div>
                                 <div className="col-span-3 text-center">
                                   <div className="grid grid-cols-4 gap-1 text-xs font-mono">
                                     <div>
                                       <div className="text-muted-foreground">最高</div>
                                       <div className={cn("font-medium", nextHighPositive ? 'text-up' : 'text-down')}>
-                                        ¥{(pos.nextHigh || 0).toFixed(2)}
+                                        ¥{(pos.nextHigh || 0).toFixed(3)}
                                       </div>
                                     </div>
                                     <div>
                                       <div className="text-muted-foreground">最低</div>
                                       <div className={cn("font-medium", !nextHighPositive ? 'text-up' : 'text-down')}>
-                                        ¥{(pos.nextLow || 0).toFixed(2)}
+                                        ¥{(pos.nextLow || 0).toFixed(3)}
                                       </div>
                                     </div>
                                     <div>
                                       <div className="text-muted-foreground">次高</div>
                                       <div className={cn("font-medium", nextHighPositive ? 'text-up' : 'text-down')}>
-                                        ¥{(pos.nextSecondaryHigh || 0).toFixed(2)}
+                                        ¥{(pos.nextSecondaryHigh || 0).toFixed(3)}
                                       </div>
                                     </div>
                                     <div>
                                       <div className="text-muted-foreground">次低</div>
                                       <div className={cn("font-medium", !nextHighPositive ? 'text-up' : 'text-down')}>
-                                        ¥{(pos.nextSecondaryLow || 0).toFixed(2)}
+                                        ¥{(pos.nextSecondaryLow || 0).toFixed(3)}
                                       </div>
                                     </div>
                                   </div>
@@ -470,7 +470,7 @@ export function ReviewViewer({ onEditDate, positions = [], profitSummary }: Revi
                                 </div>
                               </div>
                               <div className="text-right text-sm font-mono">
-                                <div>¥{tx.price.toFixed(2)} × {tx.quantity}股</div>
+                                <div>¥{tx.price.toFixed(3)} × {tx.quantity}股</div>
                                 <div className="text-muted-foreground">¥{tx.amount.toFixed(2)}</div>
                               </div>
                             </div>

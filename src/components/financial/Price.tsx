@@ -69,7 +69,7 @@ export function Price({
       {showIcon && direction === 'down' && <TrendingDown className={iconSize[size]} />}
       {showIcon && direction === 'flat' && <Minus className={iconSize[size]} />}
       <span className="tabular-nums">
-        {currency}{value.toFixed(2)}
+        {currency}{value.toFixed(3)}
       </span>
     </span>
   )
@@ -116,7 +116,7 @@ export function PriceChange({
     <div className={cn('inline-flex items-center gap-2', className)}>
       <span className={cn('font-mono font-medium', sizeClasses[size], colorClass)}>
         {showSign && change > 0 && '+'}
-        {change.toFixed(2)}
+        {change.toFixed(3)}
       </span>
       {showPercent && (
         <span className={cn('font-mono font-medium', sizeClasses[size], colorClass)}>

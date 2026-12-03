@@ -264,10 +264,10 @@ class ReviewService {
           const changeStr = pos.change >= 0 ? `+${pos.change.toFixed(2)}%` : `${pos.change.toFixed(2)}%`;
           const dailyProfitStr = pos.dailyProfit >= 0 ? `+${pos.dailyProfit.toFixed(2)}` : `${pos.dailyProfit.toFixed(2)}`;
           const totalProfitStr = pos.totalProfit >= 0 ? `+${pos.totalProfit.toFixed(2)}` : `${pos.totalProfit.toFixed(2)}`;
-          const nextHighStr = pos.nextHigh ? `¥${pos.nextHigh.toFixed(2)}` : '-';
-          const nextLowStr = pos.nextLow ? `¥${pos.nextLow.toFixed(2)}` : '-';
-          const nextSecondaryHighStr = pos.nextSecondaryHigh ? `¥${pos.nextSecondaryHigh.toFixed(2)}` : '-';
-          const nextSecondaryLowStr = pos.nextSecondaryLow ? `¥${pos.nextSecondaryLow.toFixed(2)}` : '-';
+          const nextHighStr = pos.nextHigh ? `¥${pos.nextHigh.toFixed(3)}` : '-';
+          const nextLowStr = pos.nextLow ? `¥${pos.nextLow.toFixed(3)}` : '-';
+          const nextSecondaryHighStr = pos.nextSecondaryHigh ? `¥${pos.nextSecondaryHigh.toFixed(3)}` : '-';
+          const nextSecondaryLowStr = pos.nextSecondaryLow ? `¥${pos.nextSecondaryLow.toFixed(3)}` : '-';
           lines.push(`| ${pos.name} | ${changeStr} | ${dailyProfitStr} | ${totalProfitStr} | ${nextHighStr} | ${nextLowStr} | ${nextSecondaryHighStr} | ${nextSecondaryLowStr} |`);
           if (pos.note) {
             lines.push(`| &nbsp; | *备注: ${pos.note}* | | | | | | |`);
@@ -338,7 +338,7 @@ class ReviewService {
         lines.push('');
         for (const tx of review.operations.transactions) {
           const typeStr = tx.type === 'buy' ? '买入' : '卖出';
-          lines.push(`- ${typeStr} **${tx.symbol}**: ${tx.quantity}股 @ ¥${tx.price.toFixed(2)}`);
+          lines.push(`- ${typeStr} **${tx.symbol}**: ${tx.quantity}股 @ ¥${tx.price.toFixed(3)}`);
           lines.push(`  - 金额: ¥${tx.amount.toFixed(2)} | 情绪: ${tx.mood}`);
           if (tx.reason.length > 0) {
             lines.push(`  - 原因: ${tx.reason.join(', ')}`);
@@ -387,10 +387,10 @@ class ReviewService {
           lines.push(`- **${item.name} (${item.symbol})** - ${actionMap[item.action]}`);
           lines.push(`  - 原因: ${item.reason}`);
           if (item.targetPrice) {
-            lines.push(`  - 目标价: ¥${item.targetPrice.toFixed(2)}`);
+            lines.push(`  - 目标价: ¥${item.targetPrice.toFixed(3)}`);
           }
           if (item.stopLoss) {
-            lines.push(`  - 止损价: ¥${item.stopLoss.toFixed(2)}`);
+            lines.push(`  - 止损价: ¥${item.stopLoss.toFixed(3)}`);
           }
         }
         lines.push('');

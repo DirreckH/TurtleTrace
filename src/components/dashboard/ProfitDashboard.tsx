@@ -423,25 +423,25 @@ export function ProfitDashboard({
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">最高</span>
                     <span className={cn("font-mono font-medium", nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(position.nextHigh || 0).toFixed(2)}
+                      ¥{(position.nextHigh || 0).toFixed(3)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">最低</span>
                     <span className={cn("font-mono font-medium", !nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(position.nextLow || 0).toFixed(2)}
+                      ¥{(position.nextLow || 0).toFixed(3)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">次高</span>
                     <span className={cn("font-mono font-medium", nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(position.nextSecondaryHigh || 0).toFixed(2)}
+                      ¥{(position.nextSecondaryHigh || 0).toFixed(3)}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-muted-foreground">次低</span>
                     <span className={cn("font-mono font-medium", !nextHighPositive ? 'text-up' : 'text-down')}>
-                      ¥{(position.nextSecondaryLow || 0).toFixed(2)}
+                      ¥{(position.nextSecondaryLow || 0).toFixed(3)}
                     </span>
                   </div>
                 </div>

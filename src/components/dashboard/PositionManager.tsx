@@ -38,7 +38,7 @@ import {
   deleteEmotionTag,
   deleteReasonTag,
 } from '../../services/tagService'
-import { formatCurrency, formatPercent } from '../../lib/utils'
+import { formatCurrency, formatPercent, formatPrice } from '../../lib/utils'
 import { getDefaultAccount } from '../../services/accountService'
 import {
   isBatchMode,
@@ -681,8 +681,8 @@ export function PositionManager({
                   </label>
                   <Input
                     type="number"
-                    step="0.01"
-                    placeholder="如: 1680.50"
+                    step="0.001"
+                    placeholder="如: 1680.500"
                     value={costPrice}
                     onChange={(e) => setCostPrice(e.target.value)}
                     className="h-10 font-mono"
@@ -862,7 +862,7 @@ export function PositionManager({
                               最新成本
                             </div>
                             <div className="font-medium font-mono tabular-nums">
-                              {formatCurrency(position.costPrice)}
+                              {formatPrice(position.costPrice)}
                             </div>
                           </div>
                           <div>
@@ -870,7 +870,7 @@ export function PositionManager({
                               当前价格
                             </div>
                             <div className="font-medium font-mono tabular-nums">
-                              {formatCurrency(position.currentPrice)}
+                              {formatPrice(position.currentPrice)}
                             </div>
                           </div>
                           <div>
@@ -1054,7 +1054,7 @@ export function PositionManager({
                                     </div>
                                     <div className="flex items-center gap-4 font-mono tabular-nums">
                                       <span>
-                                        {formatCurrency(transaction.price)} ×{' '}
+                                        {formatPrice(transaction.price)} ×{' '}
                                         {transaction.quantity}
                                       </span>
                                       <span className="font-medium">
@@ -1131,7 +1131,7 @@ export function PositionManager({
               </div>
               <CardDescription className="mt-2">
                 当前持仓: <span className="font-mono tabular-nums">{tradeDialog.position.quantity}股</span> · 当前成本:{' '}
-                <span className="font-mono tabular-nums">{formatCurrency(tradeDialog.position.costPrice)}</span>
+                <span className="font-mono tabular-nums">{formatPrice(tradeDialog.position.costPrice)}</span>
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 pt-6">
@@ -1141,8 +1141,8 @@ export function PositionManager({
                 </label>
                 <Input
                   type="number"
-                  step="0.01"
-                  placeholder="如: 1680.50"
+                  step="0.001"
+                  placeholder="如: 1680.500"
                   value={tradePrice}
                   onChange={(e) => setTradePrice(e.target.value)}
                   className="h-10 font-mono"

@@ -14,6 +14,18 @@ export function formatCurrency(value: number): string {
   }).format(value)
 }
 
+/** 成交价、现价、成本价小数位，与同花顺导出一致 */
+export const PRICE_DECIMALS = 3
+
+export function formatPrice(value: number): string {
+  return new Intl.NumberFormat('zh-CN', {
+    style: 'currency',
+    currency: 'CNY',
+    minimumFractionDigits: PRICE_DECIMALS,
+    maximumFractionDigits: PRICE_DECIMALS,
+  }).format(value)
+}
+
 export function formatPercent(value: number): string {
   return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
 }

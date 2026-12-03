@@ -61,12 +61,12 @@ export async function getStockQuote(symbol: string): Promise<StockQuote | null> 
     return {
       symbol,
       name,
-      price: Number(price.toFixed(2)),
-      change: Number(change.toFixed(2)),
+      price: Number(price.toFixed(3)),
+      change: Number(change.toFixed(3)),
       changePercent: Number(changePercent.toFixed(2)),
-      open: Number(open.toFixed(2)),
-      high: Number(high.toFixed(2)),
-      low: Number(low.toFixed(2)),
+      open: Number(open.toFixed(3)),
+      high: Number(high.toFixed(3)),
+      low: Number(low.toFixed(3)),
       volume: 0, // API未返回成交量数据
       timestamp: Date.now(),
     }

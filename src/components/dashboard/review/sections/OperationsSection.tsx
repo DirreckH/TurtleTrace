@@ -155,7 +155,7 @@ export function OperationsSection({ data, onChange, date }: OperationsSectionPro
                     </div>
 
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span className="font-mono tabular-nums">价格: ¥{tx.price.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums">价格: ¥{tx.price.toFixed(3)}</span>
                       <span className="font-mono tabular-nums">数量: {tx.quantity}股</span>
                       <span className="font-mono tabular-nums">金额: ¥{tx.amount.toFixed(2)}</span>
                     </div>

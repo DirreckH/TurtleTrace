@@ -60,8 +60,8 @@ export function HistoryList({ records, onDelete, onClear, onSelect }: HistoryLis
                     className="border-b border-dashed hover:bg-surface-hover cursor-pointer"
                     onClick={() => onSelect(record)}
                   >
-                    <td className="py-2 font-mono">{record.buyPrice.toFixed(2)}</td>
-                    <td className="py-2 font-mono">{record.sellPrice.toFixed(2)}</td>
+                    <td className="py-2 font-mono">{record.buyPrice.toFixed(3)}</td>
+                    <td className="py-2 font-mono">{record.sellPrice.toFixed(3)}</td>
                     <td className="py-2 font-mono text-right">{record.quantity}</td>
                     <td className={`py-2 font-mono text-right ${record.result.netProfit >= 0 ? 'text-up' : 'text-down'}`}>
                       {record.result.netProfit >= 0 ? '+' : ''}{formatCurrency(record.result.netProfit)}

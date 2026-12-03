@@ -108,9 +108,9 @@ export function BatchForm({ open, onClose, onSubmit, editBatch, stockName }: Bat
                 type="number"
                 value={costPrice || ''}
                 onChange={(e) => setCostPrice(Number(e.target.value))}
-                placeholder="0.00"
+                placeholder="0.000"
                 className="font-mono"
-                step="0.01"
+                step="0.001"
               />
             </div>
           </div>

@@ -171,9 +171,9 @@ export function SellBatchDialog({
                 type="number"
                 value={sellPrice || ''}
                 onChange={(e) => setSellPrice(Number(e.target.value))}
-                placeholder="0.00"
+                placeholder="0.000"
                 className="font-mono"
-                step="0.01"
+                step="0.001"
               />
             </div>
           </div>
@@ -198,7 +198,7 @@ export function SellBatchDialog({
                           </span>
                         )}
                         <span className="font-mono">{alloc.quantity}股</span>
-                        <span className="text-muted-foreground">@{b.costPrice.toFixed(2)}</span>
+                        <span className="text-muted-foreground">@{b.costPrice.toFixed(3)}</span>
                       </div>
                       <span className={`font-mono ${allocProfit >= 0 ? 'text-up' : 'text-down'}`}>
                         {allocProfit >= 0 ? '+' : ''}{formatCurrency(allocProfit)}
